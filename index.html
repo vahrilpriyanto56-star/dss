@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK SAW - PT. Kujang Sakti Anugrah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #4a2a8c, #6a3b9a, #8b5cb0);
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border-bottom: 3px solid #ffd700;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn i { font-size: 1rem; }
+        .nav-btn:hover { background: white; color: #6a3b9a; transform: translateY(-2px); }
+        .nav-btn.active { background: white; color: #6a3b9a; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+        /* Pages */
+        .page {
+            display: none;
+            padding: 2rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #4a2a8c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 i { color: #6a3b9a; }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 0.8rem 0 0.5rem;
+            color: #5a3a8a;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .card {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid #e0d8f0;
+            transition: 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+        .badge {
+            background: #ede8f5;
+            color: #6a3b9a;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-radius: 16px;
+            border: 1px solid #e0d8f0;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #f0ebf8;
+            padding: 12px;
+            text-align: center;
+            color: #4a2a8c;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #f0ebf8;
+        }
+
+        button {
+            background: linear-gradient(135deg, #6a3b9a, #4a2a8c);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+        button:hover { transform: scale(1.02); opacity: 0.9; }
+
+        .btn-danger {
+            background: #e0c8f0;
+            color: #6a3b9a;
+        }
+        .btn-danger:hover { background: #d0b0e8; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            width: 450px;
+            max-width: 90%;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+        }
+        .form-group input:focus { outline: none; border-color: #6a3b9a; }
+
+        .ranking-box {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid #e0d8f0;
+        }
+
+        .best-msg {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #ede8f5;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        @media (max-width: 700px) {
+            .navbar { justify-content: center; }
+            .page { padding: 1rem; }
+            h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- NAVIGASI -->
+    <div class="navbar">
+        <button class="nav-btn active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+        <button class="nav-btn" data-page="bobot"><i class="fas fa-weight-hanging"></i> Bobot</button>
+        <button class="nav-btn" data-page="karyawan"><i class="fas fa-users"></i> Data Karyawan</button>
+        <button class="nav-btn" data-page="hasil"><i class="fas fa-chart-line"></i> Hasil SAW</button>
+        <button class="nav-btn" data-page="kesimpulan"><i class="fas fa-clipboard-list"></i> Kesimpulan</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="page active">
+        <h1><i class="fas fa-gem"></i> Sistem Pendukung Keputusan SAW</h1>
+        <p>PT. Kujang Sakti Anugrah (Bagian Bengkel) - Simple Additive Weighting</p>
+        <p style="margin: 10px 0 20px;"><strong>Vahril Cahyo Eko Priyanto (24670059)</strong> - Universitas PGRI Semarang</p>
+        
+        <div class="card-grid">
+            <div class="card">
+                <span class="badge">📘 Pengertian</span>
+                <h3>Apa itu SPK SAW?</h3>
+                <p>Metode Simple Additive Weighting (SAW) adalah metode penjumlahan terbobot dengan normalisasi matriks untuk menentukan alternatif terbaik.</p>
+            </div>
+            <div class="card">
+                <span class="badge">⚖️ Kriteria</span>
+                <h3>5 Kriteria</h3>
+                <p>C1: Tanggung Jawab<br>C2: Sikap Kerja<br>C3: Kedisiplinan<br>C4: Prestasi Kerja<br>C5: Kerjasama</p><br>
+                <p>Skala: 2=Rendah, 3=Cukup, 4=Tinggi, 5=Sangat Tinggi</p>
+            </div>
+            <div class="card">
+                <span class="badge">👥 Alternatif</span>
+                <h3>Karyawan</h3>
+                <p>20 data awal karyawan + dapat ditambah, diedit, dihapus.</p>
+            </div>
+            <div class="card">
+                <span class="badge">🧮 Langkah SAW</span>
+                <h3>Proses</h3>
+                <p>1. Tentukan bobot<br>2. Normalisasi: r_ij = Xij / Max Xj<br>3. Vi = Σ(Wj × rij)<br>4. Ranking tertinggi = terbaik</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <tr><th colspan="2">Rumus Metode SAW</th>
+                <tr><td><strong>Normalisasi (Benefit)</strong></td><td>r_ij = X_ij / max(X_j)</td></tr>
+                <tr><td><strong>Nilai Akhir</strong></td><td>V_i = Σ (W_j × r_ij)</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- BOBOT -->
+    <div id="bobot" class="page">
+        <h1><i class="fas fa-weight-hanging"></i> Bobot Kriteria</h1>
+        <div class="card-grid">
+            <div class="card">
+                <span class="badge">📊 Bobot (W)</span>
+                <table style="width:100%; margin-top:10px">
+                    <tr><th>Kriteria</th><th>Bobot</th></tr>
+                    <tr><td>C1 Tanggung Jawab</td><td><strong>0,25</strong></td></tr>
+                    <tr><td>C2 Sikap Kerja</td><td><strong>0,15</strong></td></tr>
+                    <tr><td>C3 Kedisiplinan</td><td><strong>0,20</strong></td></tr>
+                    <tr><td>C4 Prestasi Kerja</td><td><strong>0,25</strong></td></tr>
+                    <tr><td>C5 Kerjasama</td><td><strong>0,15</strong></td></tr>
+                </table>
+                <span class="badge" style="margin-top:12px">Total = 1,00</span>
+            </div>
+            <div class="card">
+                <span class="badge">🎯 Konversi Fuzzy</span>
+                <p>Nilai asli (0-100) → bilangan fuzzy:</p>
+                <ul style="margin-left: 1.2rem; margin-top: 8px;">
+                    <li>20-40 → Rendah (2)</li>
+                    <li>41-60 → Cukup (3)</li>
+                    <li>61-80 → Tinggi (4)</li>
+                    <li>81-100 → Sangat Tinggi (5)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA KARYAWAN (CRUD) -->
+    <div id="karyawan" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 20px;">
+            <h1><i class="fas fa-users"></i> Data Karyawan</h1>
+            <button id="tambahBtn"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+        </div>
+        <div class="table-wrapper">
+            <table id="karyawanTable">
+                <thead>
+                    <tr><th>ID</th><th>Nama</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="karyawanBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- HASIL SAW -->
+    <div id="hasil" class="page">
+        <h1><i class="fas fa-chart-line"></i> Hasil Perankingan SAW</h1>
+        <button id="hitungBtn"><i class="fas fa-calculator"></i> Hitung Ranking</button>
+        <div class="ranking-box">
+            <h3>🏆 Ranking Karyawan</h3>
+            <div class="table-wrapper">
+                <table id="rankingTable">
+                    <thead><tr><th>Rank</th><th>Nama</th><th>Nilai SAW</th><th>Status</th></tr></thead>
+                    <tbody id="rankingBody"></tbody>
+                </table>
+            </div>
+            <div id="hasilMsg" class="best-msg"></div>
+        </div>
+    </div>
+
+    <!-- KESIMPULAN -->
+    <div id="kesimpulan" class="page">
+        <h1><i class="fas fa-clipboard-list"></i> Kesimpulan</h1>
+        <div class="card-grid">
+            <div class="card">
+                <span class="badge">✅ Tentang Metode</span>
+                <p>SPK dengan metode SAW berhasil menentukan karyawan terbaik secara objektif berdasarkan kriteria dan bobot yang telah ditentukan.</p>
+            </div>
+            <div class="card">
+                <span class="badge">🏆 Hasil Akhir (Dinamis)</span>
+                <div id="kesimpulanHasil" style="background:#ede8f5; padding: 15px; border-radius: 16px; margin-top: 10px;">
+                    <i class="fas fa-chart-line"></i> Klik "Hitung Ranking" di halaman Hasil SAW terlebih dahulu.
+                </div>
+            </div>
+        </div>
+        <ul style="margin-left: 2rem; margin-top: 1rem; color: #666;">
+            <li>Kriteria: Tanggung Jawab, Sikap Kerja, Kedisiplinan, Prestasi Kerja, Kerjasama.</li>
+            <li>Bobot: Tanggung Jawab (0,25), Sikap (0,15), Kedisiplinan (0,20), Prestasi (0,25), Kerjasama (0,15).</li>
+        </ul>
+        <footer>© SPK SAW - Vahril Cahyo (2026)</footer>
+    </div>
+</div>
+
+<!-- MODAL CRUD -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Tambah Karyawan</h3>
+        <div class="form-group"><input type="text" id="nama" placeholder="Nama Karyawan"></div>
+        <div class="form-group"><input type="number" id="c1" placeholder="C1 (2-5)" min="2" max="5" value="4"></div>
+        <div class="form-group"><input type="number" id="c2" placeholder="C2 (2-5)" min="2" max="5" value="4"></div>
+        <div class="form-group"><input type="number" id="c3" placeholder="C3 (2-5)" min="2" max="5" value="4"></div>
+        <div class="form-group"><input type="number" id="c4" placeholder="C4 (2-5)" min="2" max="5" value="4"></div>
+        <div class="form-group"><input type="number" id="c5" placeholder="C5 (2-5)" min="2" max="5" value="4"></div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button id="simpanBtn">Simpan</button>
+            <button id="batalBtn" style="background:#ccc; color:#333;">Batal</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATA AWAL
+    let employees = [
+        { id: 1, nama: "Ricky Mustaqim", c1:4, c2:4, c3:4, c4:4, c5:4 },
+        { id: 2, nama: "Dini Anggraini", c1:4, c2:4, c3:5, c4:4, c5:5 },
+        { id: 3, nama: "Aceng Yusup", c1:4, c2:5, c3:4, c4:4, c5:4 },
+        { id: 4, nama: "Safira Apriliani", c1:4, c2:3, c3:4, c4:4, c5:3 },
+        { id: 5, nama: "Haerul Anwar", c1:4, c2:4, c3:4, c4:4, c5:5 },
+        { id: 6, nama: "Wandi Kariadi", c1:5, c2:4, c3:4, c4:5, c5:5 },
+        { id: 7, nama: "Nabawi", c1:4, c2:5, c3:4, c4:4, c5:4 },
+        { id: 8, nama: "Maman S.", c1:5, c2:4, c3:4, c4:4, c5:4 },
+        { id: 9, nama: "Apen Ruslan", c1:4, c2:3, c3:4, c4:4, c5:5 },
+        { id: 10, nama: "Tiin Panca", c1:5, c2:4, c3:4, c4:3, c5:4 },
+        { id: 11, nama: "Suwito", c1:4, c2:4, c3:4, c4:5, c5:4 },
+        { id: 12, nama: "Sovy Nana", c1:5, c2:4, c3:4, c4:4, c5:5 },
+        { id: 13, nama: "Deny Ahmad", c1:5, c2:4, c3:4, c4:4, c5:4 },
+        { id: 14, nama: "Selly P.", c1:4, c2:4, c3:4, c4:4, c5:4 },
+        { id: 15, nama: "Resmiady", c1:4, c2:4, c3:4, c4:4, c5:4 },
+        { id: 16, nama: "Faisal Ramadhan", c1:5, c2:5, c3:5, c4:4, c5:4 },
+        { id: 17, nama: "Aldy", c1:4, c2:4, c3:4, c4:5, c5:5 },
+        { id: 18, nama: "Edi A.", c1:4, c2:4, c3:4, c4:4, c5:4 },
+        { id: 19, nama: "Mo. Rey", c1:5, c2:4, c3:4, c4:4, c5:4 },
+        { id: 20, nama: "Idham J.", c1:4, c2:4, c3:4, c4:4, c5:4 }
+    ];
+    let nextId = 21;
+    let editId = null;
+    let currentRanking = [];
+    const weights = [0.25, 0.15, 0.20, 0.25, 0.15];
+
+    // RENDER TABEL KARYAWAN
+    function renderKaryawan() {
+        const tbody = document.getElementById('karyawanBody');
+        tbody.innerHTML = '';
+        for(let i = 0; i < employees.length; i++) {
+            const e = employees[i];
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = e.id;
+            row.insertCell(1).innerText = e.nama;
+            row.insertCell(2).innerText = e.c1;
+            row.insertCell(3).innerText = e.c2;
+            row.insertCell(4).innerText = e.c3;
+            row.insertCell(5).innerText = e.c4;
+            row.insertCell(6).innerText = e.c5;
+            const cell = row.insertCell(7);
+            
+            const btnEdit = document.createElement('button');
+            btnEdit.innerHTML = '<i class="fas fa-edit"></i> Edit';
+            btnEdit.style.marginRight = '5px';
+            btnEdit.onclick = (function(emp) {
+                return function() { openModal(emp); };
+            })(e);
+            
+            const btnDelete = document.createElement('button');
+            btnDelete.innerHTML = '<i class="fas fa-trash"></i> Hapus';
+            btnDelete.className = 'btn-danger';
+            btnDelete.onclick = (function(id, nama) {
+                return function() {
+                    if(confirm('Hapus ' + nama + '?')) {
+                        employees = employees.filter(function(emp) { return emp.id !== id; });
+                        renderKaryawan();
+                    }
+                };
+            })(e.id, e.nama);
+            
+            cell.appendChild(btnEdit);
+            cell.appendChild(btnDelete);
+        }
+    }
+
+    // MODAL
+    function openModal(emp) {
+        if(emp) {
+            editId = emp.id;
+            document.getElementById('modalTitle').innerText = 'Edit Karyawan';
+            document.getElementById('nama').value = emp.nama;
+            document.getElementById('c1').value = emp.c1;
+            document.getElementById('c2').value = emp.c2;
+            document.getElementById('c3').value = emp.c3;
+            document.getElementById('c4').value = emp.c4;
+            document.getElementById('c5').value = emp.c5;
+        } else {
+            editId = null;
+            document.getElementById('modalTitle').innerText = 'Tambah Karyawan';
+            document.getElementById('nama').value = '';
+            document.getElementById('c1').value = '4';
+            document.getElementById('c2').value = '4';
+            document.getElementById('c3').value = '4';
+            document.getElementById('c4').value = '4';
+            document.getElementById('c5').value = '4';
+        }
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+        editId = null;
+    }
+
+    function simpanKaryawan() {
+        const nama = document.getElementById('nama').value.trim();
+        if(!nama) { alert('Nama harus diisi'); return; }
+        
+        const c1 = parseInt(document.getElementById('c1').value);
+        const c2 = parseInt(document.getElementById('c2').value);
+        const c3 = parseInt(document.getElementById('c3').value);
+        const c4 = parseInt(document.getElementById('c4').value);
+        const c5 = parseInt(document.getElementById('c5').value);
+        
+        if([c1,c2,c3,c4,c5].some(function(v) { return isNaN(v) || v < 2 || v > 5; })) {
+            alert('Nilai harus antara 2-5');
+            return;
+        }
+        
+        if(editId) {
+            for(let i = 0; i < employees.length; i++) {
+                if(employees[i].id === editId) {
+                    employees[i] = { id: editId, nama: nama, c1: c1, c2: c2, c3: c3, c4: c4, c5: c5 };
+                    break;
+                }
+            }
+        } else {
+            employees.push({ id: nextId++, nama: nama, c1: c1, c2: c2, c3: c3, c4: c4, c5: c5 });
+        }
+        
+        closeModal();
+        renderKaryawan();
+    }
+
+    // HITUNG SAW
+    function hitungSAW() {
+        if(employees.length === 0) return [];
+        
+        let maxC1 = employees[0].c1;
+        let maxC2 = employees[0].c2;
+        let maxC3 = employees[0].c3;
+        let maxC4 = employees[0].c4;
+        let maxC5 = employees[0].c5;
+        
+        for(let i = 0; i < employees.length; i++) {
+            if(employees[i].c1 > maxC1) maxC1 = employees[i].c1;
+            if(employees[i].c2 > maxC2) maxC2 = employees[i].c2;
+            if(employees[i].c3 > maxC3) maxC3 = employees[i].c3;
+            if(employees[i].c4 > maxC4) maxC4 = employees[i].c4;
+            if(employees[i].c5 > maxC5) maxC5 = employees[i].c5;
+        }
+        
+        let results = [];
+        for(let i = 0; i < employees.length; i++) {
+            const e = employees[i];
+            const r1 = e.c1 / maxC1;
+            const r2 = e.c2 / maxC2;
+            const r3 = e.c3 / maxC3;
+            const r4 = e.c4 / maxC4;
+            const r5 = e.c5 / maxC5;
+            const nilai = (weights[0]*r1) + (weights[1]*r2) + (weights[2]*r3) + (weights[3]*r4) + (weights[4]*r5);
+            results.push({ ...e, nilai: Math.round(nilai * 10000) / 10000 });
+        }
+        
+        results.sort(function(a, b) { return b.nilai - a.nilai; });
+        return results;
+    }
+
+    function tampilkanRanking() {
+        currentRanking = hitungSAW();
+        const rankingBody = document.getElementById('rankingBody');
+        rankingBody.innerHTML = '';
+        
+        if(currentRanking.length === 0) {
+            rankingBody.innerHTML = '<tr><td colspan="4">Belum ada data</td></tr>';
+            document.getElementById('hasilMsg').innerHTML = '⚠️ Tambah data karyawan terlebih dahulu.';
+            return;
+        }
+        
+        for(let i = 0; i < currentRanking.length; i++) {
+            const e = currentRanking[i];
+            const row = rankingBody.insertRow();
+            row.insertCell(0).innerText = i + 1;
+            row.insertCell(1).innerText = e.nama;
+            row.insertCell(2).innerText = e.nilai;
+            row.insertCell(3).innerHTML = i === 0 ? '<span style="background:#ede8f5; padding:4px 12px; border-radius:30px;">🏆 TERBAIK</span>' : '-';
+        }
+        
+        const best = currentRanking[0];
+        document.getElementById('hasilMsg').innerHTML = '🎉 Karyawan terbaik adalah <strong style="color:#6a3b9a">' + best.nama + '</strong> dengan nilai ' + best.nilai + ' 🎉';
+        
+        // Update kesimpulan
+        const kesimpulanDiv = document.getElementById('kesimpulanHasil');
+        if(kesimpulanDiv) {
+            kesimpulanDiv.innerHTML = '<i class="fas fa-trophy" style="color:#6a3b9a; font-size:1.3rem"></i><br><br>' +
+                'Dari <strong>' + currentRanking.length + '</strong> karyawan yang dinilai,<br>' +
+                'Karyawan terbaik adalah <strong style="color:#6a3b9a; font-size:1.2rem">' + best.nama + '</strong><br>' +
+                'dengan nilai akhir <strong>' + best.nilai + '</strong>.<br><br>' +
+                '✅ <strong>Rekomendasi:</strong> ' + best.nama + ' layak sebagai karyawan terbaik.';
+        }
+    }
+
+    // NAVIGASI
+    function showPage(pageId) {
+        const pages = ['dashboard', 'bobot', 'karyawan', 'hasil', 'kesimpulan'];
+        for(let i = 0; i < pages.length; i++) {
+            const page = document.getElementById(pages[i]);
+            if(page) page.classList.remove('active');
+        }
+        const activePage = document.getElementById(pageId);
+        if(activePage) activePage.classList.add('active');
+        
+        const btns = document.querySelectorAll('.nav-btn');
+        for(let i = 0; i < btns.length; i++) {
+            if(btns[i].getAttribute('data-page') === pageId) {
+                btns[i].classList.add('active');
+            } else {
+                btns[i].classList.remove('active');
+            }
+        }
+    }
+
+    // EVENT LISTENERS
+    const navBtns = document.querySelectorAll('.nav-btn');
+    for(let i = 0; i < navBtns.length; i++) {
+        navBtns[i].addEventListener('click', function() {
+            showPage(this.getAttribute('data-page'));
+        });
+    }
+    
+    document.getElementById('tambahBtn').addEventListener('click', function() { openModal(null); });
+    document.getElementById('simpanBtn').addEventListener('click', simpanKaryawan);
+    document.getElementById('batalBtn').addEventListener('click', closeModal);
+    document.getElementById('hitungBtn').addEventListener('click', tampilkanRanking);
+    
+    window.onclick = function(e) {
+        const modal = document.getElementById('modal');
+        if(e.target === modal) closeModal();
+    };
+    
+    // INIT
+    renderKaryawan();
+</script>
+</body>
+</html>
